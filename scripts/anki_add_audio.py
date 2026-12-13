@@ -2,7 +2,7 @@
 
 1. adds fields ExampleAudio1-3 to the 'eggrolls' note type (if missing)
 2. back template: speaker buttons play the stored file (data-audio) instead of the online TTS service
-3. copies data/audio/polfreq_XXXX_exN.m4a into Anki's media as _polfreq_XXXX_exN.m4a
+3. copies data/audio/polfreq_XXXX_exN.mp3 into Anki's media as _polfreq_XXXX_exN.mp3
    (leading underscore: Anki's "Check Media" never reports these as unused)
 4. fills ExampleAudioN with the file name
 
@@ -86,7 +86,7 @@ def attach_audio(audio_dir, deck):
         for n in (1, 2, 3):
             if not info["fields"][f"Example{n}"]["value"].strip():
                 continue
-            src = audio_dir / f"polfreq_{nid:04d}_ex{n}.m4a"
+            src = audio_dir / f"polfreq_{nid:04d}_ex{n}.mp3"
             if not src.exists():
                 missing += 1
                 continue

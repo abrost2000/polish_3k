@@ -6,7 +6,7 @@ and turn it into an Anki deck.
 
 ## Download
 
-Ready-to-import Anki deck: **[pl3k.apkg](https://github.com/abrost2000/polish_3k/releases/latest)** (3000 notes, 8,306 audio files, ~130 MB).
+Ready-to-import Anki deck: **[pl3k.apkg](https://github.com/abrost2000/polish_3k/releases/latest)** (3000 notes, 8,306 audio files, ~135 MB).
 In Anki: *File → Import*. New cards are introduced in frequency order; tags `tier::0001-1000` etc. let you filter by tier.
 
 ## What's in here
@@ -47,7 +47,7 @@ In Anki: *File → Import*. New cards are introduced in frequency order; tags `t
 
 ## Rebuilding
 
-Requires [uv](https://docs.astral.sh/uv/) and macOS (audio conversion uses `afconvert`). Raw corpora are not included; download them into `data/raw/`:
+Requires [uv](https://docs.astral.sh/uv/). Raw corpora are not included; download them into `data/raw/`:
 
 - `data/raw/kwjp/` — `kwjp100-slowa-lemma-{all,fakt,fikcja,publicystyka}.csv.gz` from [ipipan/kwjp100-varia](https://github.com/ipipan/kwjp100-varia/tree/main/freqlists)
 - `data/raw/nkjp1m/` — unpacked `NKJP-PodkorpusMilionowy-1.2.tar.gz` from [clip.ipipan.waw.pl](http://clip.ipipan.waw.pl/NationalCorpusOfPolish)

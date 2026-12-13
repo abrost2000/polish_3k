@@ -51,7 +51,7 @@ def main(notes_path, audio_dir, out_path):
             nid = int(r["NoteID"])
             values = {f: r.get(f, "") for f in fields}
             for n in (1, 2, 3):
-                src = audio_dir / f"polfreq_{nid:04d}_ex{n}.m4a"
+                src = audio_dir / f"polfreq_{nid:04d}_ex{n}.mp3"
                 if r.get(f"Example{n}") and src.exists():
                     name = "_" + src.name   # underscore: Anki's Check Media never flags it as unused
                     os.link(src, stage / name)

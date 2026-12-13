@@ -1,6 +1,7 @@
 """Generate example-sentence audio with Piper (pl_PL-darkman-medium), fully offline.
 
-Writes data/audio/polfreq_<NoteID>_ex<N>.m4a (AAC, 32 kbps, via macOS afconvert).
+Writes data/audio/polfreq_<NoteID>_ex<N>.mp3 (MP3, 48 kbps mono, via lameenc).
+MP3 (not AAC/m4a): Anki's built-in web view cannot play AAC in HTML5 audio, but plays MP3 everywhere.
 Already existing files are skipped, so the script can be stopped and restarted.
 
 Usage (from the tts_piper environment):
@@ -8,13 +9,13 @@ Usage (from the tts_piper environment):
 """
 import csv
 import re
-import subprocess
+import io
 import sys
-import tempfile
 import time
 import wave
 from pathlib import Path
 
+import lameenc
 from piper import PiperVoice
 
 
@@ -31,21 +32,28 @@ def main(notes_path, out_dir, model):
         for n in (1, 2, 3):
             text = plain(r[f"Example{n}"])
             if text:
-                jobs.append((out / f"polfreq_{int(r['NoteID']):04d}_ex{n}.m4a", text))
+                jobs.append((out / f"polfreq_{int(r['NoteID']):04d}_ex{n}.mp3", text))
     todo = [j for j in jobs if not j[0].exists()]
     print(f"{len(jobs)} sentences, {len(todo)} to generate", flush=True)
     t0 = time.time()
-    with tempfile.TemporaryDirectory() as tmp:
-        wav_path = Path(tmp) / "s.wav"
-        for i, (dest, text) in enumerate(todo, 1):
-            with wave.open(str(wav_path), "wb") as w:
-                voice.synthesize_wav(text, w)
-            part = dest.with_suffix(".part.m4a")
-            subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "32000", str(wav_path), str(part)], check=True)
-            part.rename(dest)
-            if i % 250 == 0 or i == len(todo):
-                el = time.time() - t0
-                print(f"{i}/{len(todo)} done, {el / 60:.1f} min elapsed, ~{el / i * (len(todo) - i) / 60:.1f} min left", flush=True)
+    for i, (dest, text) in enumerate(todo, 1):
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w:
+            voice.synthesize_wav(text, w)
+        buf.seek(0)
+        with wave.open(buf, "rb") as w:
+            rate, pcm = w.getframerate(), w.readframes(w.getnframes())
+        enc = lameenc.Encoder()
+        enc.set_bit_rate(48)
+        enc.set_in_sample_rate(rate)
+        enc.set_channels(1)
+        enc.set_quality(2)
+        part = dest.with_suffix(".part")
+        part.write_bytes(enc.encode(pcm) + enc.flush())
+        part.rename(dest)
+        if i % 250 == 0 or i == len(todo):
+            el = time.time() - t0
+            print(f"{i}/{len(todo)} done, {el / 60:.1f} min elapsed, ~{el / i * (len(todo) - i) / 60:.1f} min left", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,13 @@
+.DS_Store
+.venv/
+__pycache__/
+
+# large or downloadable data (see README "Rebuilding")
+data/raw/
+data/interim/
+data/audio/
+data/audio_generation.log
+tts_piper/voices/
+
+# local backup of the original note type (contains third-party logos)
+anki/backup_*/

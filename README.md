@@ -4,6 +4,11 @@ The 3000 most frequent Polish words (lemmatised: one entry per dictionary form) 
 short English definitions, and example sentences with English translations — plus the scripts that build it
 and turn it into an Anki deck.
 
+## Download
+
+Ready-to-import Anki deck: **[pl3k.apkg](https://github.com/abrost2000/polish_3k/releases/latest)** (3000 notes, 8,306 audio files, ~130 MB).
+In Anki: *File → Import*. New cards are introduced in frequency order; tags `tier::0001-1000` etc. let you filter by tier.
+
 ## What's in here
 
 | Path | Contents |
@@ -63,6 +68,9 @@ cd ..
 python3 scripts/anki_update_notetype.py anki/notetype
 python3 scripts/anki_import.py output/anki_notes.tsv "pl3k"
 python3 scripts/anki_add_audio.py data/audio "pl3k"
+
+# or build a standalone .apkg (with audio) straight from the repo files
+uv run --with genanki python -I scripts/build_apkg.py output/anki_notes.tsv data/audio dist/pl3k.apkg
 ```
 
 ## Credits
@@ -76,7 +84,7 @@ python3 scripts/anki_add_audio.py data/audio "pl3k"
 - **Tatoeba** contributors — example sentences and translations, CC BY 2.0 FR; authors are listed per sentence. [tatoeba.org](https://tatoeba.org)
 - **English Wiktionary** contributors, via [kaikki.org](https://kaikki.org) — IPA, gender and aspect data, CC BY-SA 4.0
 - **Morfeusz2** (SGJP, IPI PAN) and **spaCy** `pl_core_news_md` — lemmatisation
-- **Piper** and the `pl_PL-darkman-medium` voice — speech synthesis
+- **Piper** and the `pl_PL-darkman-medium` voice (trained on CC0 data) — speech synthesis; [genanki](https://github.com/kerrickstaley/genanki) — package building
 
 ## Licensing of the data
 

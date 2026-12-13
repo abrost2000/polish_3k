@@ -11,3 +11,6 @@ tts_piper/voices/
 
 # local backup of the original note type (contains third-party logos)
 anki/backup_*/
+
+# release builds
+dist/

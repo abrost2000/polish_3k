@@ -36,6 +36,7 @@ Want the details? See [how it was made](docs/how-it-was-made.md).
 - Frequency data: [KWJP](https://kwjp.pl) (CC BY 4.0) and [NKJP](https://nkjp.pl) (CC BY), IPI PAN.
 - IPA and grammar: English Wiktionary via [kaikki.org](https://kaikki.org) (CC BY-SA 4.0).
 - Audio: [Piper](https://github.com/OHF-Voice/piper1-gpl), voice `pl_PL-darkman-medium`.
+- Typeface: [Literata](https://github.com/googlefonts/literata) by TypeTogether (SIL Open Font License).
 - Design inspired by [Kaishi 1.5k](https://github.com/donkuri/Kaishi) and [Manabi](https://github.com/fafner8/Manabi). Earlier versions of this deck adapted the note type from [5mdld/anki-english-mwld-decks](https://github.com/5mdld/anki-english-mwld-decks).
 
 The deck is shared under **CC BY-SA 4.0**.

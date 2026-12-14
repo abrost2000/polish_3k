@@ -48,7 +48,7 @@ def main(notes_path, audio_dir, out_path):
     )
     deck = genanki.Deck(DECK_ID, DECK_NAME, description=DESCRIPTION)
     audio_dir = Path(audio_dir)
-    media = []
+    media = [str(NT / "_literata.woff2")]   # card typeface (SIL OFL 1.1)
     missing = []
 
     with tempfile.TemporaryDirectory() as stage:

@@ -94,6 +94,40 @@ def forms_of(sentence, lemma):
     return ", ".join(dict.fromkeys(found))
 
 
+ABBR = {"m": "masculine", "f": "feminine", "n": "neuter", "pers": "personal", "anim": "animate", "inan": "inanimate",
+        "impf": "imperfective", "pf": "perfective", "biasp": "biaspectual", "vir": "virile", "nvir": "non-virile"}
+
+
+def spell_out_grammar(g):
+    """'verb · impf, pf: zrobić' -> 'verb, imperfective (perfective: zrobić)'; 'noun · m inan' -> 'noun, masculine inanimate'."""
+    cls, _, detail = g.partition(" · ")
+    cls = cls.replace(" / ", " or ")
+    if not detail:
+        return cls
+    extra = ""
+    m = re.match(r"^(.*?)\s*(\(.*\))$", detail)
+    if m:
+        detail, extra = m.group(1), " " + m.group(2)
+    main, _, partner = detail.partition(", ")
+    words = main.split()
+    if words == ["nvir", "pl"] or words == ["pl"]:
+        main_txt = "plural only"
+    elif words == ["impf", "pf"]:
+        main_txt = "imperfective and perfective"
+    else:
+        seen, out = set(), []
+        for w in words:
+            if w in ("m", "f", "n") and seen & {"m", "f", "n"}:
+                continue   # 'm pers f' (burmistrz): keep the first gender only
+            seen.add(w)
+            out.append(ABBR.get(w, w))
+        main_txt = " ".join(out)
+    if partner:
+        a, _, verb = partner.partition(": ")
+        main_txt += f" ({ABBR.get(a, a)}: {verb})" if verb else f", {ABBR.get(a, a)}"
+    return f"{cls}, {main_txt}{extra}"
+
+
 def prefix_forms(sentence, lemma):
     """Fallback: words in the sentence spelled like the lemma (istnieniu ~ istnienie)."""
     stem = lemma[:max(4, len(lemma) - 3)].lower()
@@ -168,10 +202,11 @@ def main():
         pos_no = int(o["position"])
         tier = (pos_no - 1) // 1000
         rows.append({
-            "Number": str(pos_no), "Word": lemma, "Meaning": definition, "Grammar": pos_full,
+            "Number": str(pos_no), "Word": lemma, "Meaning": definition, "Grammar": spell_out_grammar(pos_full),
             "IPA": ipa_of(ordered or entries),
             "Sentence": bold(o["pl"], main_forms), "SentenceMeaning": o["en"], "SentenceAudio": "",
-            "Frequency": f"#{r} · {float(w['kwjp_ipm']):.0f} per million · DP {float(w['kwjp_dp']):.2f}",
+            "Frequency": (f"<span>rank {r}</span><span>{float(w['kwjp_ipm']):,.0f} per million words</span>"
+                          f"<span>dispersion {float(w['kwjp_dp']):.2f}</span>"),
             "Notes": "",
             "Tags": " ".join([f"tier::{tier * 1000 + 1:04d}-{(tier + 1) * 1000:04d}", f"main::{main_kind}"]),
         })

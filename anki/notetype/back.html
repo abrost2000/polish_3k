@@ -1,21 +1,23 @@
 <div class="pierogi">
-  <div class="word">{{Word}}</div>
-  <div class="sentence">{{Sentence}}</div>
+  <div class="word" lang="pl">{{Word}}</div>
+  <div class="sentence" lang="pl">{{Sentence}}</div>
+  <div class="translation">
+    <span>{{SentenceMeaning}}</span>
+    <span class="audio">{{SentenceAudio}}</span>
+  </div>
 
   <hr id="answer">
 
   <div class="meaning">{{Meaning}}</div>
-  <div class="details">
+  <div class="grammar">
     {{#Grammar}}<span>{{Grammar}}</span>{{/Grammar}}
-    {{#IPA}}<span>/{{IPA}}/</span>{{/IPA}}
+    {{#IPA}}<span class="ipa">/{{IPA}}/</span>{{/IPA}}
   </div>
-
-  <div class="sentence-meaning">{{SentenceMeaning}}</div>
-  <div class="audio">{{SentenceAudio}}</div>
 
   {{#Notes}}<div class="notes">{{Notes}}</div>{{/Notes}}
 
   <div class="footer">
-    {{Frequency}} · <a href="https://en.wiktionary.org/wiki/{{text:Word}}#Polish">Wiktionary</a>
+    {{Frequency}}
+    <a href="https://en.wiktionary.org/wiki/{{text:Word}}#Polish">Wiktionary</a>
   </div>
 </div>

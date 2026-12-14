@@ -116,6 +116,15 @@ def main():
             manual[r["lemma"]].append((r["pl"], r["en"]))
             manual_lemmas[r["pl"]] = pairs
 
+    # forced main sentences, e.g. card 1 'być' -> 'Jestem Marek.' (data/manual/main_overrides.tsv)
+    overrides = {}
+    opath = ROOT / "data/manual/main_overrides.tsv"
+    if opath.exists():
+        from check_sentences import lemmatize_sentences
+        orows = read_tsv(opath, quoting=csv.QUOTE_NONE)
+        for r, pairs in zip(orows, lemmatize_sentences([r["pl"] for r in orows])):
+            overrides[r["lemma"]] = (r["pl"], r["en"], pairs)
+
     byrank = sorted(rank, key=rank.get)
     known, used, order, needs = set(), set(), [], []
 
@@ -134,6 +143,16 @@ def main():
             w = next((p for p in pending if i1_cands(p)), pending[0])
         entry = {"lemma": w, "rank": rank[w], "kind": "", "sid": "", "pl": "", "en": "", "forms": "", "extra_new": ""}
         c1 = i1_cands(w)
+        if w in overrides:
+            pl, en, pairs = overrides[w]
+            unk = unknown_set({l for _, l in pairs}, known)
+            if unk <= {w} and w in {l for _, l in pairs}:
+                entry.update(kind="i+1 (hand-written)", pl=pl, en=en,
+                             forms=", ".join(dict.fromkeys(f for f, l in pairs if l == w)))
+                known.add(w)
+                order.append(entry)
+                continue
+            print(f"  ! override for {w} rejected (other new words {sorted(unk - {w})}): {pl}")
         if c1:
             sid = min(c1, key=lambda s: (pen(s, w), s))
             entry.update(kind="i+1", sid=sid)

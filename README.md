@@ -1,34 +1,29 @@
 # 🥟 Pierogi 3k
 
-**Pierogi 3k** is an Anki deck of the 3000 most frequent Polish words. It introduces **one new word per card**: each card's sentence uses only words from earlier cards, plus the one you're learning.
+**An Anki deck of the 3000 most frequent Polish words, each with a natural example sentence, an English translation and audio.**
 
-<!-- screenshots: front / back, light / dark -->
+| | Light | Dark |
+|---|---|---|
+| **Front** | <img src="docs/screenshots/front-light.png" alt="Front of the card for zrobić in light mode" width="400"> | <img src="docs/screenshots/front-dark.png" alt="Front of the card for zrobić in dark mode" width="400"> |
+| **Back** | <img src="docs/screenshots/back-light.png" alt="Back of the card for zrobić in light mode" width="400"> | <img src="docs/screenshots/back-dark.png" alt="Back of the card for zrobić in dark mode" width="400"> |
+
+## Overview
+
+- **Vocabulary:** the 3000 most frequent Polish words, based on two large corpora of contemporary Polish ([KWJP](https://kwjp.pl) and [NKJP](https://nkjp.pl)).
+- **Sentences:** one short example per word, mostly written by native speakers on [Tatoeba](https://tatoeba.org), each with an English translation.
+- **Order:** roughly by frequency, so the most useful words come first. Sentences mostly use words you've already met.
+- **Audio:** every sentence has audio, which plays offline.
+- **Grammar:** noun gender and verb aspect pairs (*zrobić ↔ robić*), plus a link to Wiktionary for full declension and conjugation tables.
 
 ## Where do I get the deck?
 
-Download `pierogi_3k.apkg` from the [releases page](https://github.com/abrost2000/polish_3k/releases/latest) and open it in Anki (*File → Import*). The audio works offline on desktop, AnkiDroid and AnkiMobile.
+Download `pierogi_3k.apkg` from the [releases page](https://github.com/abrost2000/polish_3k/releases/latest) and open it in Anki (*File → Import*). It works on desktop, AnkiDroid and AnkiMobile.
 
 ## How do I use it?
 
-The front shows a word and a sentence with that word highlighted. Try to recall what the word means, then flip the card. The back has:
+The front shows a word and a sentence with the word highlighted. Try to recall the meaning, then flip the card to check it and hear the sentence.
 
-- the meaning
-- the part of speech, with noun gender or verb aspect pair
-- a translation of the sentence and its audio
-
-Cards come in frequency order, so the most useful words come first. Tags `tier::0001-1000`, `tier::1001-2000` and `tier::2001-3000` split the deck into thirds.
-
-The small line at the bottom shows the word's frequency rank and how often it appears per million words. The **Wiktionary** link opens full declension and conjugation tables, with pronunciation.
-
-## How strict is the "one new word" rule?
-
-- 82% of cards use a native-speaker sentence from Tatoeba.
-- 13% use a short hand-written sentence. Both of these types introduce only the target word.
-- The remaining 5% (tag `main::i+2`) contain one extra word that comes up later.
-
-Names (*Tom, Boston*) don't count as new words. Words count by dictionary form: once you've learned *być*, any form (*jest, byłem…*) counts as known.
-
-Want the details? See [how it was made](docs/how-it-was-made.md).
+Tags `tier::0001-1000`, `tier::1001-2000` and `tier::2001-3000` split the deck into thirds. Curious how the deck was built? See [how it was made](docs/how-it-was-made.md).
 
 ## Credits
 

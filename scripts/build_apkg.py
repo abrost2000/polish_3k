@@ -21,9 +21,8 @@ NT = ROOT / "anki/notetype"
 MODEL_ID = 1765700000101   # fixed, unique to Pierogi 3k
 DECK_ID = 1765700000102
 DECK_NAME = "Pierogi 3k"
-DESCRIPTION = """<b>Pierogi 3k</b> — the 3000 most frequent Polish words, one new word per card (i+1).<br>
-Each card has one short sentence built from words you've already seen, with an English translation
-and audio.<br>
+DESCRIPTION = """<b>Pierogi 3k</b> — the 3000 most frequent Polish words, each with a natural example
+sentence, an English translation and audio.<br>
 <a href="https://github.com/abrost2000/polish_3k">github.com/abrost2000/polish_3k</a>"""
 
 

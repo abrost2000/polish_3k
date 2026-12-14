@@ -13,12 +13,12 @@ Download `pierogi_3k.apkg` from the [releases page](https://github.com/abrost200
 The front shows a word and a sentence with that word highlighted. Try to recall what the word means, then flip the card. The back has:
 
 - the meaning
-- the part of speech, with noun gender or verb aspect pair, and IPA
+- the part of speech, with noun gender or verb aspect pair
 - a translation of the sentence and its audio
 
 Cards come in frequency order, so the most useful words come first. Tags `tier::0001-1000`, `tier::1001-2000` and `tier::2001-3000` split the deck into thirds.
 
-The small line at the bottom shows the word's frequency rank, how often it appears per million words, and its dispersion (DP: 0 = used everywhere, 1 = only in a few texts). The **Wiktionary** link opens full declension and conjugation tables.
+The small line at the bottom shows the word's frequency rank and how often it appears per million words. The **Wiktionary** link opens full declension and conjugation tables, with pronunciation.
 
 ## How strict is the "one new word" rule?
 
@@ -34,7 +34,7 @@ Want the details? See [how it was made](docs/how-it-was-made.md).
 
 - Sentences: [Tatoeba](https://tatoeba.org) contributors (CC BY 2.0 FR).
 - Frequency data: [KWJP](https://kwjp.pl) (CC BY 4.0) and [NKJP](https://nkjp.pl) (CC BY), IPI PAN.
-- IPA and grammar: English Wiktionary via [kaikki.org](https://kaikki.org) (CC BY-SA 4.0).
+- Grammar: English Wiktionary via [kaikki.org](https://kaikki.org) (CC BY-SA 4.0).
 - Audio: [Piper](https://github.com/OHF-Voice/piper1-gpl), voice `pl_PL-darkman-medium`.
 - Typeface: [Literata](https://github.com/googlefonts/literata) by TypeTogether (SIL Open Font License).
 - Design inspired by [Kaishi 1.5k](https://github.com/donkuri/Kaishi) and [Manabi](https://github.com/fafner8/Manabi). Earlier versions of this deck adapted the note type from [5mdld/anki-english-mwld-decks](https://github.com/5mdld/anki-english-mwld-decks).

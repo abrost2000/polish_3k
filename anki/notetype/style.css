@@ -105,11 +105,8 @@
   fill: var(--muted);
 }
 
-hr#answer {
-  width: 2.5em;
-  margin: 1.8em auto;
-  border: none;
-  border-top: 2px solid var(--rule);
+#answer {
+  height: 2em;
 }
 
 .meaning {
@@ -139,11 +136,18 @@ hr#answer {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.25em 1.25em;
   margin-top: 3em;
   font-size: 0.72em;
   color: var(--faint);
   font-variant-numeric: tabular-nums;
+}
+
+.footer > * + *::before {
+  content: "|";
+  display: inline-block;   /* keeps the bar out of the link underline */
+  margin: 0 0.8em;
+  color: var(--faint);
+  opacity: 0.6;
 }
 
 .footer a {

@@ -205,8 +205,7 @@ def main():
             "Number": str(pos_no), "Word": lemma, "Meaning": definition, "Grammar": spell_out_grammar(pos_full),
             "IPA": ipa_of(ordered or entries),
             "Sentence": bold(o["pl"], main_forms), "SentenceMeaning": o["en"], "SentenceAudio": "",
-            "Frequency": (f"<span>rank {r}</span><span>{float(w['kwjp_ipm']):,.0f} per million words</span>"
-                          f"<span>dispersion {float(w['kwjp_dp']):.2f}</span>"),
+            "Frequency": f"<span>rank {r}</span><span>{float(w['kwjp_ipm']):,.0f} per million words</span>",
             "Notes": "",
             "Tags": " ".join([f"tier::{tier * 1000 + 1:04d}-{(tier + 1) * 1000:04d}", f"main::{main_kind}"]),
         })

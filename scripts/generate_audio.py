@@ -1,6 +1,7 @@
 """Generate example-sentence audio with Piper (pl_PL-darkman-medium), fully offline.
 
-Writes data/audio/polfreq_<NoteID>_ex<N>.mp3 (MP3, 48 kbps mono, via lameenc).
+Writes data/audio/pierogi_<sha1 of sentence text>.mp3 (MP3, 48 kbps mono, via lameenc): one file per
+distinct sentence, so unchanged sentences keep their recording when the deck is rebuilt.
 MP3 (not AAC/m4a): Anki's built-in web view cannot play AAC in HTML5 audio, but plays MP3 everywhere.
 Already existing files are skipped, so the script can be stopped and restarted.
 
@@ -8,6 +9,7 @@ Usage (from the tts_piper environment):
   cd tts_piper && uv run python -I ../scripts/generate_audio.py ../output/anki_notes.tsv ../data/audio voices/pl_PL-darkman-medium.onnx
 """
 import csv
+import hashlib
 import re
 import io
 import sys
@@ -23,16 +25,22 @@ def plain(html):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html)).replace("&nbsp;", " ").strip()
 
 
+def audio_name(text):
+    """File name for a sentence's audio (text = sentence without HTML)."""
+    return "pierogi_" + hashlib.sha1(text.encode()).hexdigest()[:12] + ".mp3"
+
+
 def main(notes_path, out_dir, model):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     voice = PiperVoice.load(model)
-    jobs = []
+    jobs = {}
     for r in csv.DictReader(open(notes_path, encoding="utf-8"), delimiter="\t"):
         for n in (1, 2, 3):
             text = plain(r[f"Example{n}"])
             if text:
-                jobs.append((out / f"polfreq_{int(r['NoteID']):04d}_ex{n}.mp3", text))
+                jobs[out / audio_name(text)] = text
+    jobs = list(jobs.items())
     todo = [j for j in jobs if not j[0].exists()]
     print(f"{len(jobs)} sentences, {len(todo)} to generate", flush=True)
     t0 = time.time()

@@ -94,6 +94,12 @@ def forms_of(sentence, lemma):
     return ", ".join(dict.fromkeys(found))
 
 
+def prefix_forms(sentence, lemma):
+    """Fallback: words in the sentence spelled like the lemma (istnieniu ~ istnienie)."""
+    stem = lemma[:max(4, len(lemma) - 3)].lower()
+    return ", ".join(dict.fromkeys(t for t in re.findall(r"[\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ]+", sentence) if t.lower().startswith(stem)))
+
+
 def main():
     words = list(csv.DictReader(open(ROOT / "output/polish_freq_3000.tsv", encoding="utf-8"), delimiter="\t"))
     W = load_wikt(ROOT / "data/raw/wiktionary/kaikki_polish_top3000.jsonl")
@@ -109,6 +115,9 @@ def main():
         for r in csv.DictReader(open(ROOT / "data/manual/claude_examples.tsv", encoding="utf-8"), delimiter="\t"):
             manual_ex[r["lemma"]].append((r["pl"], r["en"]))
 
+    # i+1 order and main sentence per word (scripts/build_1t.py)
+    order = {r["lemma"]: r for r in csv.DictReader(open(ROOT / "data/interim/order_1t.tsv", encoding="utf-8", newline=""),
+                                                  delimiter="\t")}
     rows, no_def, missing_target = [], [], []
     for w in words:
         lemma, ours = w["lemma"], w["pos"].split("/")
@@ -142,12 +151,19 @@ def main():
         if not definition:
             no_def.append(lemma)
 
-        ex = [(w[f"ex{i}_pl"], w[f"ex{i}_en"], w[f"ex{i}_form"]) for i in (1, 2, 3) if w[f"ex{i}_pl"]]
-        source = "tatoeba"
-        if not ex and manual_ex.get(lemma):
-            ex = [(pl, en, forms_of(pl, lemma)) for pl, en in manual_ex[lemma]]
-            missing_target.extend(f"{lemma}: {pl}" for pl, en, f in ex if not f)
-            source = "claude"
+        o = order[lemma]
+        main_forms = o["forms"] or forms_of(o["pl"], lemma) or prefix_forms(o["pl"], lemma)
+        if not main_forms:
+            missing_target.append(f"{lemma}: {o['pl']}")
+        ex = [(o["pl"], o["en"], main_forms)]
+        # extras for the back: other Tatoeba sentences, then older hand-written ones
+        extras = [(w[f"ex{i}_pl"], w[f"ex{i}_en"], w[f"ex{i}_form"]) for i in (1, 2, 3) if w[f"ex{i}_pl"]]
+        extras += [(pl, en, forms_of(pl, lemma)) for pl, en in manual_ex.get(lemma, [])]
+        for e in extras:
+            if len(ex) < 3 and e[0] != o["pl"] and e[0] not in [x[0] for x in ex]:
+                ex.append(e)
+        source = "claude" if "hand-written" in o["kind"] else "tatoeba"
+        main_kind = {"i+1": "i+1", "i+1 (hand-written)": "i+1_handwritten", "i+2": "i+2"}[o["kind"]]
 
         def bold(sent, forms):
             for f in sorted({x.strip() for x in forms.split(",") if x.strip()}, key=len, reverse=True):
@@ -155,8 +171,9 @@ def main():
             return sent
 
         r = int(w["rank"])
+        pos_no = int(o["position"])
         fields = {
-            "NoteID": str(r), "UUID": "", "Word": lemma,
+            "NoteID": str(pos_no), "UUID": "", "Word": lemma,
             "PoS": pos_full,
             "IPA": ipa_of(ordered or entries), "Audio": "",
             "Label": f"#{r} · {float(w['kwjp_ipm']):.0f} per million | DP {float(w['kwjp_dp']):.2f}",
@@ -167,17 +184,19 @@ def main():
             fields[f"Example{i + 1}"] = bold(pl, forms) if forms else pl
             fields[f"ExampleTR{i + 1}"] = en
         fields["ExampleMore"] = fields["ExampleTRMore"] = ""
-        tier = (r - 1) // 1000
-        tags = [f"tier::{tier * 1000 + 1:04d}-{(tier + 1) * 1000:04d}", f"examples::{source}" if ex else "examples::none"]
+        tier = (pos_no - 1) // 1000
+        tags = [f"tier::{tier * 1000 + 1:04d}-{(tier + 1) * 1000:04d}", f"main::{main_kind}", f"main_source::{source}"]
         rows.append({**fields, "Tags": " ".join(tags)})
 
+    rows.sort(key=lambda x: int(x["NoteID"]))
     with open(ROOT / "output/anki_notes.tsv", "w", encoding="utf-8", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=list(rows[0]), delimiter="\t")
         wr.writeheader()
         wr.writerows(rows)
     print(f"{len(rows)} notes; no definition: {len(no_def)} {no_def}")
     print("hand-written sentences without the target word:", missing_target)
-    print("no examples:", sum(1 for r in rows if "examples::none" in r["Tags"]))
+    for k in ("i+1", "i+1_handwritten", "i+2"):
+        print(f"main::{k}:", sum(1 for r in rows if f"main::{k} " in r["Tags"] + " "))
 
 
 if __name__ == "__main__":

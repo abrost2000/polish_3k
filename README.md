@@ -1,93 +1,94 @@
-# polish_3k
+# 🥟 Pierogi 3k
 
-The 3000 most frequent Polish words (lemmatised: one entry per dictionary form) with frequency statistics,
-short English definitions, and example sentences with English translations — plus the scripts that build it
-and turn it into an Anki deck.
+**The 3000 most frequent Polish words as an Anki deck, introduced one new word at a time.**
 
-## Download
+Every card teaches one word with a short example sentence. The cards are ordered so that the sentence on each
+card is built from words you've already seen, plus the one you're learning (*i+1*, the "1T" / snowball principle).
+Cards follow frequency order: no word is more than 25 places from its frequency rank.
 
-Ready-to-import Anki deck: **[pl3k.apkg](https://github.com/abrost2000/polish_3k/releases/latest)** (3000 notes, 8,306 audio files, ~135 MB).
-In Anki: *File → Import*. New cards are introduced in frequency order; tags `tier::0001-1000` etc. let you filter by tier.
+**[⬇ Download the deck (.apkg)](https://github.com/abrost2000/polish_3k/releases/latest)** — 3000 notes, 8,147 audio files, ~130 MB.
+In Anki: *File → Import*. Works offline on desktop, AnkiDroid and AnkiMobile.
 
-## What's in here
+## What's on a card
+
+**Front:** the Polish word and its main sentence, with the new word highlighted.
+
+**Back:**
+- the English meaning, part of speech with noun gender or verb aspect pair (*impf, pf: zrobić*), and IPA
+- a frequency label: `#70 · 1136 per million | DP 0.18` (rank, frequency per million words, and dispersion: 0 = used everywhere, 1 = only in a few texts)
+- the main sentence plus up to two extra examples, each with an English translation and audio (tap 🔊)
+- a 📖 button that opens the word on Wiktionary, with full declension and conjugation tables
+
+## How strict is the i+1?
+
+| Main sentence | Cards | Tag |
+|---|---|---|
+| Native-speaker Tatoeba sentence, only one new word | 2,455 (82%) | `main::i+1` |
+| Hand-written sentence, only one new word (machine-checked) | 400 (13%) | `main::i+1_handwritten` |
+| Tatoeba sentence with one extra unknown word | 145 (5%) | `main::i+2` |
+
+Names and other capitalised words (*Tom, Boston, Francuz*) are treated as free, like loanwords in Japanese i+1 decks.
+"Known" means dictionary forms: once you've met *być*, any form (*jest, byłem, będzie*) counts as known.
+The extra examples on the back aren't restricted and may contain words that come later.
+
+Tags `tier::0001-1000`, `tier::1001-2000` and `tier::2001-3000` split the deck into thirds.
+
+## How it was made
+
+1. **Frequency.** Lemma frequencies from **KWJP100** (100M words, 2011–2020: news, fiction, non-fiction) and the hand-annotated
+   **NKJP 1M** subcorpus (includes spoken and internet language). The score `(KWJP ipm × (1−DP))^0.75 × (NKJP ipm × (1−DP))^0.25` favours words that are both frequent and evenly spread.
+   Proper names, abbreviations, numbers and foreign words are excluded.
+2. **Sentences.** About 65k Polish sentences on Tatoeba were written by native speakers and have an English translation.
+   They were reduced to dictionary forms with **Morfeusz2** + **spaCy**, counting each part of fused forms (*lubiłbyś* = *lubić* + *by*).
+3. **Order.** Cards are added greedily in frequency order. A word can move up to 25 places earlier when that gives it an i+1 sentence,
+   and is never more than 25 places late (`scripts/build_1t.py`).
+4. **Gaps.** Where Tatoeba had nothing better than i+2, a short sentence was hand-written using only words already introduced and verified automatically (`scripts/check_sentences.py`).
+5. **Meanings.** Short learner glosses, hand-written and cross-checked against English Wiktionary (via kaikki.org), which also supplies IPA, gender and aspect.
+6. **Audio.** Every sentence was voiced offline with **Piper** (`pl_PL-darkman-medium`).
+
+Tatoeba sentences are written by native speakers but aren't professionally edited, so the odd one may be slightly unnatural.
+
+## Files
 
 | Path | Contents |
 |---|---|
-| `output/polish_freq_3000.tsv` | The ranked word list: frequency data from two corpora + up to 3 Tatoeba example sentences per word, with links and authors |
-| `output/anki_notes.tsv` | The same 3000 words formatted for the Anki note type (definition, IPA, gender/aspect, label, examples) |
-| `anki/notetype/` | The adapted Anki note type (front/back templates, styling, icons, field list) |
-| `data/manual/` | Hand-written English glosses, word-class corrections, and examples for words Tatoeba doesn't cover |
-| `scripts/` | The pipeline (see below) |
-
-## How the list was made
-
-1. **Frequency.** Lemma frequency lists from **KWJP100** (100M words, 2011–2020: news, fiction, non-fiction) and
-   counts computed from the hand-annotated **NKJP 1M** subcorpus (incl. spoken conversation and internet texts).
-2. **Harmonising.** Each lemma's grammatical classes are merged into one row. Names, abbreviations, numbers and foreign words are dropped.
-   The ranking score rewards words that are both frequent and evenly spread across texts:
-   `(KWJP ipm × (1−DP))^0.75 × (NKJP ipm × (1−DP))^0.25` (ipm = per million words, DP = Gries' dispersion).
-3. **Examples.** Polish Tatoeba sentences written by native speakers with a direct English translation (~65k) were
-   lemmatised with **Morfeusz2** + **spaCy** `pl_core_news_md`. Up to 3 per word are picked, preferring short sentences
-   built from other high-frequency words. The 175 words with no Tatoeba sentence got hand-written examples
-   (tagged `examples::claude` in Anki; not verified by Tatoeba).
-4. **Definitions.** Short learner glosses, hand-written and cross-checked against English Wiktionary
-   (via kaikki.org), which also supplies IPA, noun gender and verb aspect pairs.
-5. **Audio.** All example sentences voiced offline with **Piper** (`pl_PL-darkman-medium`).
-
-### Main columns of `polish_freq_3000.tsv`
-
-| Column | Meaning |
-|---|---|
-| rank, tier | Position in the list; tier 1-1000 / 1001-2000 / 2001-3000 |
-| lemma, pos | Dictionary form and word class(es) |
-| kwjp_ipm, kwjp_dp, kwjp_arf_ipm | KWJP frequency per million, dispersion (0 = even … 1 = concentrated), average reduced frequency (DP/ARF approximate) |
-| kwjp_ipm_news / _fiction / _nonfiction | Frequency per million by genre |
-| nkjp_ipm, nkjp_dp, nkjp_range_docs, nkjp_spoken_ipm | Same for NKJP 1M (exact DP over 3,889 documents), number of documents, frequency in spoken texts |
-| exN_pl, exN_en, exN_form, exN_url, exN_author_* | Example sentence, translation, inflected form used, Tatoeba link and authors |
+| `output/anki_notes.tsv` | The deck as a table: all fields and tags, in card order |
+| `output/polish_freq_3000.tsv` | The frequency list with all statistics (per-genre frequencies, NKJP spoken frequency, ARF, DP…) |
+| `anki/notetype/` | Card templates, styling and icons |
+| `data/manual/` | Hand-written glosses, i+1 sentences and word-class fixes |
+| `scripts/` | The pipeline |
 
 ## Rebuilding
 
-Requires [uv](https://docs.astral.sh/uv/). Raw corpora are not included; download them into `data/raw/`:
-
-- `data/raw/kwjp/` — `kwjp100-slowa-lemma-{all,fakt,fikcja,publicystyka}.csv.gz` from [ipipan/kwjp100-varia](https://github.com/ipipan/kwjp100-varia/tree/main/freqlists)
-- `data/raw/nkjp1m/` — unpacked `NKJP-PodkorpusMilionowy-1.2.tar.gz` from [clip.ipipan.waw.pl](http://clip.ipipan.waw.pl/NationalCorpusOfPolish)
-- `data/raw/tatoeba/` — `pol_sentences_detailed.tsv.bz2`, `eng_sentences_detailed.tsv.bz2`, `pol-eng_links.tsv.bz2`, `user_languages.csv`, `sentences_with_audio.csv` from [tatoeba.org/downloads](https://tatoeba.org/en/downloads)
-- `data/raw/wiktionary/kaikki_polish_top3000.jsonl` — the Polish [kaikki.org](https://kaikki.org/dictionary/Polish/) extract, filtered to the 3000 lemmas
+Requires [uv](https://docs.astral.sh/uv/). Raw data isn't included; download it into `data/raw/`:
+`kwjp/` ([ipipan/kwjp100-varia](https://github.com/ipipan/kwjp100-varia/tree/main/freqlists) lemma lists),
+`nkjp1m/` (unpacked [NKJP 1M subcorpus](http://clip.ipipan.waw.pl/NationalCorpusOfPolish)),
+`tatoeba/` ([Tatoeba exports](https://tatoeba.org/en/downloads): Polish and English sentences, pol-eng links, user languages, sentences with audio),
+`wiktionary/kaikki_polish_top3000.jsonl` (the [kaikki.org Polish extract](https://kaikki.org/dictionary/Polish/), filtered to the 3000 lemmas).
 
 ```fish
-fish run.fish                                   # word list + examples -> output/polish_freq_3000.tsv
-uv run python -I scripts/build_anki_notes.py    # -> output/anki_notes.tsv
-
-# audio (separate environment)
-cd tts_piper
+fish run.fish                                    # frequency list + extra examples
+uv run python -I scripts/build_1t.py             # i+1 order + main sentences
+uv run python -I scripts/build_anki_notes.py     # -> output/anki_notes.tsv
+cd tts_piper                                     # audio (separate environment)
 uv run python -m piper.download_voices --download-dir voices pl_PL-darkman-medium
 uv run python -I ../scripts/generate_audio.py ../output/anki_notes.tsv ../data/audio voices/pl_PL-darkman-medium.onnx
 cd ..
-
-# Anki (Anki open with AnkiConnect)
-python3 scripts/anki_update_notetype.py anki/notetype
-python3 scripts/anki_import.py output/anki_notes.tsv "pl3k"
-python3 scripts/anki_add_audio.py data/audio "pl3k"
-
-# or build a standalone .apkg (with audio) straight from the repo files
-uv run --with genanki python -I scripts/build_apkg.py output/anki_notes.tsv data/audio dist/pl3k.apkg
+uv run --with genanki python -I scripts/build_apkg.py output/anki_notes.tsv data/audio dist/pierogi_3k.apkg
 ```
 
 ## Credits
 
-- **Anki note type:** adapted from the *eggrolls* note type of
-  [5mdld/anki-english-mwld-decks](https://github.com/5mdld/anki-english-mwld-decks) (card design and templates
-  dedicated to the public domain, CC0 1.0). Changes: Polish Wiktionary lookup button, generic book icon instead of the
-  Merriam-Webster logo, English translations, and offline sentence audio instead of online TTS. Thank you!
-- **KWJP100**, Korpus Współczesnego Języka Polskiego, IPI PAN — frequency lists, CC BY 4.0. [kwjp.pl](https://kwjp.pl)
-- **NKJP**, Narodowy Korpus Języka Polskiego — 1M manually annotated subcorpus, CC BY. [nkjp.pl](https://nkjp.pl)
-- **Tatoeba** contributors — example sentences and translations, CC BY 2.0 FR; authors are listed per sentence. [tatoeba.org](https://tatoeba.org)
-- **English Wiktionary** contributors, via [kaikki.org](https://kaikki.org) — IPA, gender and aspect data, CC BY-SA 4.0
-- **Morfeusz2** (SGJP, IPI PAN) and **spaCy** `pl_core_news_md` — lemmatisation
-- **Piper** and the `pl_PL-darkman-medium` voice (trained on CC0 data) — speech synthesis; [genanki](https://github.com/kerrickstaley/genanki) — package building
+- **Card design:** adapted from the *eggrolls* note type of [5mdld/anki-english-mwld-decks](https://github.com/5mdld/anki-english-mwld-decks)
+  (CC0). Changes: Polish Wiktionary button, book icon instead of the Merriam-Webster logo, English translations,
+  offline sentence audio, fixed i+1 front sentence, pierogi colours. Thank you!
+- **Inspiration:** [Manabi](https://github.com/fafner8/Manabi) and [Kaishi 1.5k](https://github.com/donkuri/Kaishi) for Japanese
+- **KWJP100** (Korpus Współczesnego Języka Polskiego, IPI PAN), CC BY 4.0 · **NKJP** (Narodowy Korpus Języka Polskiego), CC BY
+- **Tatoeba** contributors, CC BY 2.0 FR; authors are listed per sentence in `output/polish_freq_3000.tsv`
+- **English Wiktionary** contributors via [kaikki.org](https://kaikki.org), CC BY-SA 4.0
+- **Morfeusz2** (SGJP, IPI PAN), **spaCy** `pl_core_news_md`, **Piper** with the `pl_PL-darkman-medium` voice (CC0 training data), [genanki](https://github.com/kerrickstaley/genanki)
 
-## Licensing of the data
+## Licence
 
-The data files combine sources with different licences. `output/polish_freq_3000.tsv` contains Tatoeba sentences (CC BY 2.0 FR)
-and KWJP/NKJP-derived statistics (CC BY). `output/anki_notes.tsv` additionally contains Wiktionary-derived IPA and grammar
-information and is therefore shared under **CC BY-SA 4.0**. Keep the author/source attributions when reusing them.
+The deck and data files combine sources with different licences. Because they include Wiktionary-derived data, the deck
+(`.apkg`) and `output/anki_notes.tsv` are shared under **CC BY-SA 4.0**. Keep the attributions above when reusing them.

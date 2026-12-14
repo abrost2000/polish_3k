@@ -8,6 +8,8 @@ Output columns: pol_id, text, owner, n_words, tokens (space-separated 'form|lemm
 """
 import bz2
 import csv
+from collections import defaultdict
+import re
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -32,9 +34,9 @@ morf = morfeusz2.Morfeusz()
 
 
 @lru_cache(maxsize=None)
-def morf_cands(form):
+def morf_cands(form, lower_only=False):
     out = set()
-    for f in {form, form.lower()}:
+    for f in ({form.lower()} if lower_only else {form, form.lower()}):
         for _, _, (_orth, lemma, tag, *_rest) in morf.analyse(f):
             ctag = tag.split(":")[0]
             pos = CTAG_TO_POS.get(ctag)
@@ -44,18 +46,49 @@ def morf_cands(form):
     return frozenset(out)
 
 
-def choose(tok, score):
-    cands = morf_cands(tok.text)
+def choose(tok, score, force_lower=False):
+    """force_lower: sentence-initial capitalised word that never appears capitalised mid-sentence,
+    i.e. not a name ('Rusz się!' -> ruszyć, not a name 'Rusz')."""
+    cands = morf_cands(tok.text, force_lower)
     sp_lemma = tok.lemma_.split()[0] if tok.lemma_.strip() else tok.text
     lemmas = {l for l, _ in cands}
     if not cands:
-        return sp_lemma.lower() if tok.pos_ != "PROPN" else sp_lemma
+        return sp_lemma.lower() if (tok.pos_ != "PROPN" or force_lower) else sp_lemma
     for l in (sp_lemma, sp_lemma.lower()):
         if l in lemmas:
             return l
-    compat = UPOS_COMPAT.get(tok.pos_, set())
+    compat = UPOS_COMPAT.get(tok.pos_, set()) if not (force_lower and tok.pos_ == "PROPN") else set()
     pool = {l for l, p in cands if p in compat} or lemmas
     return max(pool, key=lambda l: score.get(l, 0.0))
+
+
+@lru_cache(maxsize=None)
+def extra_segment_lemmas(form, primary):
+    """Lemmas of the other parts of a fused word: 'lubiłbyś' = lubić + by (+ aglt -ś, ignored).
+    Returns lemmas (one per extra segment) not equal to the primary lemma."""
+    segs = defaultdict(set)
+    for f in {form, form.lower()}:
+        for start, end, (_o, lemma, tag, *_r) in morf.analyse(f):
+            if CTAG_TO_POS.get(tag.split(":")[0]):
+                segs[(start, end)].add(clean_morf_lemma(lemma))
+    if len({s for s, _ in segs}) < 2:
+        return ()
+    out = []
+    for lem in segs.values():
+        if primary in lem:
+            continue
+        out.append(min(lem))  # e.g. {'by'}
+    return tuple(dict.fromkeys(l for l in out if l != primary))
+
+
+def token_pairs(toks, score, mid_caps):
+    """[(form, lemma), ...] for a sentence; fused words contribute one pair per extra part."""
+    pairs = []
+    for j, t in enumerate(toks):
+        lem = choose(t, score, force_lower=(j == 0 and t.text[:1].isupper() and t.text not in mid_caps))
+        pairs.append((t.text, lem))
+        pairs.extend((t.text, x) for x in extra_segment_lemmas(t.text, lem))
+    return pairs
 
 
 def main(src, wordlist, out):
@@ -82,6 +115,12 @@ def main(src, wordlist, out):
             if owner in native and sid in linked:
                 sents.append((sid, text, owner))
     print(f"{len(sents)} sentences to process", flush=True)
+    # capitalised word forms seen mid-sentence anywhere are names (Tom, Boston); other
+    # sentence-initial capitals are ordinary words that just start the sentence
+    mid_caps = set()
+    for _, text, _ in sents:
+        words = re.findall(r"[\w-]+", text)
+        mid_caps.update(w for w in words[1:] if w[:1].isupper())
 
     nlp = spacy.load("pl_core_news_md", disable=["ner"])
     with open(out, "w", encoding="utf-8", newline="") as fo:
@@ -89,7 +128,7 @@ def main(src, wordlist, out):
         w.writerow(["pol_id", "text", "owner", "n_words", "tokens"])
         for i, (doc, (sid, text, owner)) in enumerate(zip(nlp.pipe((s[1] for s in sents), batch_size=512), sents)):
             toks = [t for t in doc if not t.is_punct and not t.is_space]
-            pairs = [f"{t.text}|{choose(t, score)}" for t in toks]
+            pairs = [f"{f}|{l}" for f, l in token_pairs(toks, score, mid_caps)]
             w.writerow([sid, text.replace("\t", " "), owner, len(toks), " ".join(p.replace(" ", "_") for p in pairs)])
             if i % 10000 == 0:
                 print(i, flush=True)

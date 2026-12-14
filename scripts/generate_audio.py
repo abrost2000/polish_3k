@@ -36,10 +36,9 @@ def main(notes_path, out_dir, model):
     voice = PiperVoice.load(model)
     jobs = {}
     for r in csv.DictReader(open(notes_path, encoding="utf-8"), delimiter="\t"):
-        for n in (1, 2, 3):
-            text = plain(r[f"Example{n}"])
-            if text:
-                jobs[out / audio_name(text)] = text
+        text = plain(r["Sentence"])
+        if text:
+            jobs[out / audio_name(text)] = text
     jobs = list(jobs.items())
     todo = [j for j in jobs if not j[0].exists()]
     print(f"{len(jobs)} sentences, {len(todo)} to generate", flush=True)

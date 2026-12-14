@@ -155,14 +155,8 @@ def main():
         main_forms = o["forms"] or forms_of(o["pl"], lemma) or prefix_forms(o["pl"], lemma)
         if not main_forms:
             missing_target.append(f"{lemma}: {o['pl']}")
-        ex = [(o["pl"], o["en"], main_forms)]
-        # extras for the back: other Tatoeba sentences, then older hand-written ones
-        extras = [(w[f"ex{i}_pl"], w[f"ex{i}_en"], w[f"ex{i}_form"]) for i in (1, 2, 3) if w[f"ex{i}_pl"]]
-        extras += [(pl, en, forms_of(pl, lemma)) for pl, en in manual_ex.get(lemma, [])]
-        for e in extras:
-            if len(ex) < 3 and e[0] != o["pl"] and e[0] not in [x[0] for x in ex]:
-                ex.append(e)
-        source = "claude" if "hand-written" in o["kind"] else "tatoeba"
+        if not o["en"].strip():
+            missing_target.append(f"{lemma}: no English translation")
         main_kind = {"i+1": "i+1", "i+1 (hand-written)": "i+1_handwritten", "i+2": "i+2"}[o["kind"]]
 
         def bold(sent, forms):
@@ -172,29 +166,23 @@ def main():
 
         r = int(w["rank"])
         pos_no = int(o["position"])
-        fields = {
-            "NoteID": str(pos_no), "UUID": "", "Word": lemma,
-            "PoS": pos_full,
-            "IPA": ipa_of(ordered or entries), "Audio": "",
-            "Label": f"#{r} · {float(w['kwjp_ipm']):.0f} per million | DP {float(w['kwjp_dp']):.2f}",
-            "Definition": definition, "DefinitionTR": "",
-        }
-        for i in range(3):
-            pl, en, forms = ex[i] if i < len(ex) else ("", "", "")
-            fields[f"Example{i + 1}"] = bold(pl, forms) if forms else pl
-            fields[f"ExampleTR{i + 1}"] = en
-        fields["ExampleMore"] = fields["ExampleTRMore"] = ""
         tier = (pos_no - 1) // 1000
-        tags = [f"tier::{tier * 1000 + 1:04d}-{(tier + 1) * 1000:04d}", f"main::{main_kind}", f"main_source::{source}"]
-        rows.append({**fields, "Tags": " ".join(tags)})
+        rows.append({
+            "Number": str(pos_no), "Word": lemma, "Meaning": definition, "Grammar": pos_full,
+            "IPA": ipa_of(ordered or entries),
+            "Sentence": bold(o["pl"], main_forms), "SentenceMeaning": o["en"], "SentenceAudio": "",
+            "Frequency": f"#{r} · {float(w['kwjp_ipm']):.0f} per million · DP {float(w['kwjp_dp']):.2f}",
+            "Notes": "",
+            "Tags": " ".join([f"tier::{tier * 1000 + 1:04d}-{(tier + 1) * 1000:04d}", f"main::{main_kind}"]),
+        })
 
-    rows.sort(key=lambda x: int(x["NoteID"]))
+    rows.sort(key=lambda x: int(x["Number"]))
     with open(ROOT / "output/anki_notes.tsv", "w", encoding="utf-8", newline="") as f:
         wr = csv.DictWriter(f, fieldnames=list(rows[0]), delimiter="\t")
         wr.writeheader()
         wr.writerows(rows)
     print(f"{len(rows)} notes; no definition: {len(no_def)} {no_def}")
-    print("hand-written sentences without the target word:", missing_target)
+    print("problems (target not found / no translation):", missing_target)
     for k in ("i+1", "i+1_handwritten", "i+2"):
         print(f"main::{k}:", sum(1 for r in rows if f"main::{k} " in r["Tags"] + " "))
 

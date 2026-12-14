@@ -2,9 +2,9 @@
 
 Run with genanki:  uv run --with genanki python -I scripts/build_apkg.py output/anki_notes.tsv data/audio dist/pierogi_3k.apkg
 
-Note type 'Pierogi 3k' = anki/notetype/ (adapted from the 'eggrolls' note type of 5mdld/anki-english-mwld-decks).
+Note type 'Pierogi 3k' = anki/notetype/ (minimal design; one i+1 sentence per word).
 Note GUIDs come from the lemma, so a later release updates existing notes instead of duplicating them.
-New cards are introduced in NoteID order (the i+1 order from scripts/build_1t.py).
+New cards are introduced in 'Number' order (the i+1 order from scripts/build_1t.py).
 """
 import csv
 import hashlib
@@ -22,8 +22,8 @@ MODEL_ID = 1765700000101   # fixed, unique to Pierogi 3k
 DECK_ID = 1765700000102
 DECK_NAME = "Pierogi 3k"
 DESCRIPTION = """<b>Pierogi 3k</b> — the 3000 most frequent Polish words, one new word per card (i+1).<br>
-Each card has a short sentence built from words you've already seen, an English gloss, IPA, grammar
-notes and offline audio for every sentence.<br>
+Each card has one short sentence built from words you've already seen, with an English translation
+and audio.<br>
 <a href="https://github.com/abrost2000/polish_3k">github.com/abrost2000/polish_3k</a>"""
 
 
@@ -48,29 +48,25 @@ def main(notes_path, audio_dir, out_path):
     )
     deck = genanki.Deck(DECK_ID, DECK_NAME, description=DESCRIPTION)
     audio_dir = Path(audio_dir)
-    media = [str(NT / "_dict-light.svg"), str(NT / "_dict-dark.svg")]
+    media = []
     missing = []
 
     with tempfile.TemporaryDirectory() as stage:
         stage = Path(stage)
-        rows = sorted(csv.DictReader(open(notes_path, encoding="utf-8"), delimiter="\t"), key=lambda r: int(r["NoteID"]))
+        rows = sorted(csv.DictReader(open(notes_path, encoding="utf-8"), delimiter="\t"), key=lambda r: int(r["Number"]))
         for r in rows:
             values = {f: r.get(f, "") for f in fields}
-            for n in (1, 2, 3):
-                if not r.get(f"Example{n}"):
-                    continue
-                src = audio_dir / audio_name(plain(r[f"Example{n}"]))
-                if not src.exists():
-                    missing.append(f"{r['Word']} ex{n}")
-                    continue
-                name = "_" + src.name   # underscore: Anki's Check Media never flags it as unused
-                if not (stage / name).exists():
-                    os.link(src, stage / name)
-                    media.append(str(stage / name))
-                values[f"ExampleAudio{n}"] = name
+            src = audio_dir / audio_name(plain(r["Sentence"]))
+            if not src.exists():
+                missing.append(r["Word"])
+            else:
+                if not (stage / src.name).exists():
+                    os.link(src, stage / src.name)
+                    media.append(str(stage / src.name))
+                values["SentenceAudio"] = f"[sound:{src.name}]"
             deck.add_note(genanki.Note(model=model, fields=[values[f] for f in fields],
                                        tags=["pierogi_3k", *r["Tags"].split()],
-                                       guid=genanki.guid_for("pierogi_3k", r["Word"]), due=int(r["NoteID"])))
+                                       guid=genanki.guid_for("pierogi_3k", r["Word"]), due=int(r["Number"])))
         if missing:
             raise SystemExit(f"{len(missing)} sentences have no audio file, e.g. {missing[:5]} — run generate_audio.py")
         pkg = genanki.Package(deck)

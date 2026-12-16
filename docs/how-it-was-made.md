@@ -34,7 +34,7 @@ Names and other capitalised words (*Tom, Boston, Francuz*) count as known.
 
 The English meanings are short learner glosses, hand-written and cross-checked against English Wiktionary (via kaikki.org). Wiktionary also supplies the IPA, noun gender and verb aspect pairs.
 
-The audio is generated offline with Piper (`pl_PL-darkman-medium`) as MP3.
+The audio is generated offline with Piper (`pl_PL-mc_speech-medium`) as MP3.
 
 ## Rebuilding
 
@@ -50,8 +50,8 @@ fish run.fish                                    # frequency list
 uv run python -I scripts/build_1t.py             # i+1 order + main sentences
 uv run python -I scripts/build_anki_notes.py     # -> output/anki_notes.tsv
 cd tts_piper                                     # audio (separate environment)
-uv run python -m piper.download_voices --download-dir voices pl_PL-darkman-medium
-uv run python -I ../scripts/generate_audio.py ../output/anki_notes.tsv ../data/audio voices/pl_PL-darkman-medium.onnx
+uv run python -m piper.download_voices --download-dir voices pl_PL-mc_speech-medium
+uv run python -I ../scripts/generate_audio.py ../output/anki_notes.tsv ../data/audio voices/pl_PL-mc_speech-medium.onnx
 cd ..
 uv run --with genanki python -I scripts/build_apkg.py output/anki_notes.tsv data/audio dist/pierogi_3k.apkg
 ```

@@ -1,12 +1,12 @@
-"""Generate example-sentence audio with Piper (pl_PL-darkman-medium), fully offline.
+"""Generate example-sentence audio with Piper (pl_PL-mc_speech-medium), fully offline.
 
-Writes data/audio/pierogi_<sha1 of sentence text>.mp3 (MP3, 48 kbps mono, via lameenc): one file per
+Writes data/audio/pierogi_mc_<sha1 of sentence text>.mp3 (MP3, 48 kbps mono, via lameenc): one file per
 distinct sentence, so unchanged sentences keep their recording when the deck is rebuilt.
 MP3 (not AAC/m4a): Anki's built-in web view cannot play AAC in HTML5 audio, but plays MP3 everywhere.
 Already existing files are skipped, so the script can be stopped and restarted.
 
 Usage (from the tts_piper environment):
-  cd tts_piper && uv run python -I ../scripts/generate_audio.py ../output/anki_notes.tsv ../data/audio voices/pl_PL-darkman-medium.onnx
+  cd tts_piper && uv run python -I ../scripts/generate_audio.py ../output/anki_notes.tsv ../data/audio voices/pl_PL-mc_speech-medium.onnx
 """
 import csv
 import hashlib
@@ -27,7 +27,7 @@ def plain(html):
 
 def audio_name(text):
     """File name for a sentence's audio (text = sentence without HTML)."""
-    return "pierogi_" + hashlib.sha1(text.encode()).hexdigest()[:12] + ".mp3"
+    return "pierogi_mc_" + hashlib.sha1(text.encode()).hexdigest()[:12] + ".mp3"
 
 
 def main(notes_path, out_dir, model):

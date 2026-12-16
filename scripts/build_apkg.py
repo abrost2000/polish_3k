@@ -31,7 +31,7 @@ def plain(html):
 
 
 def audio_name(text):
-    return "pierogi_" + hashlib.sha1(text.encode()).hexdigest()[:12] + ".mp3"
+    return "pierogi_mc_" + hashlib.sha1(text.encode()).hexdigest()[:12] + ".mp3"
 
 
 def main(notes_path, audio_dir, out_path):

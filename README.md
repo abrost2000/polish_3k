@@ -30,7 +30,7 @@ Tags `tier::0001-1000`, `tier::1001-2000` and `tier::2001-3000` split the deck i
 - Sentences: [Tatoeba](https://tatoeba.org) contributors (CC BY 2.0 FR).
 - Frequency data: [KWJP](https://kwjp.pl) (CC BY 4.0) and [NKJP](https://nkjp.pl) (CC BY), IPI PAN.
 - Grammar: English Wiktionary via [kaikki.org](https://kaikki.org) (CC BY-SA 4.0).
-- Audio: [Piper](https://github.com/OHF-Voice/piper1-gpl), voice `pl_PL-darkman-medium`.
+- Audio: [Piper](https://github.com/OHF-Voice/piper1-gpl), voice `pl_PL-mc_speech-medium`.
 - Typeface: [Literata](https://github.com/googlefonts/literata) by TypeTogether (SIL Open Font License).
 - Design inspired by [Kaishi 1.5k](https://github.com/donkuri/Kaishi) and [Manabi](https://github.com/fafner8/Manabi). Earlier versions of this deck adapted the note type from [5mdld/anki-english-mwld-decks](https://github.com/5mdld/anki-english-mwld-decks).
 
